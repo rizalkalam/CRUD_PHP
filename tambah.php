@@ -1,5 +1,6 @@
 <?php
 require "fuction.php";
+butuh_db();
 
 if (isset($_POST['submit'])) {
     if (tambah($_POST) > 0) {
@@ -63,6 +64,10 @@ include "navbar.php";
                             <div class="form-group">
                                 <label for="">Alamat</label>
                                 <input type="text" class="form-control" name="alamat" id="alamat" placeholder="Masukkan Alamat " required>
+                            </div><br>
+                            <div class="form-group">
+                                <label for="">Tanggal Lahir</label>
+                                <input type="date" class="form-control" name="tgllahir" id="tgllahir" required>
                             </div><br>
                             <div class="form-group">
                                 <label for="">Foto</label>
