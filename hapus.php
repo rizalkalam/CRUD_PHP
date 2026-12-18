@@ -1,7 +1,7 @@
 <?php
 
-$conn = mysqli_connect("localhost","root","","db_sekolah");
-
+require "fuction.php";
+butuh_db();
 
 $id = $_GET["id"];
 

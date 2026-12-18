@@ -1,0 +1,4 @@
+.env
+image/*
+!image/.gitkeep
+!image/default.svg

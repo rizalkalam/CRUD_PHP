@@ -1,5 +1,6 @@
 <?php
 require "fuction.php";
+butuh_db();
 
 $id = $_GET["id"];
 $datasiswa = query("SELECT * FROM tb_siswa WHERE id = $id")[0];
@@ -71,8 +72,12 @@ include "navbar.php";
                                 <input type="text" class="form-control" name="alamat" id="alamat" placeholder="Masukkan Alamat " value ="<?= $datasiswa["alamat"]?>" required>
                             </div><br>
                             <div class="form-group">
-                                <label for="">Foto</label>
-                                <input type="file" class="form-control" name="foto" id="foto" placeholder="Masukkan Foto " value ="<?= $datasiswa["foto"]?>" required>
+                                <label for="">Tanggal Lahir</label>
+                                <input type="date" class="form-control" name="tgllahir" id="tgllahir" value ="<?= $datasiswa["tgllahir"]?>" required>
+                            </div><br>
+                            <div class="form-group">
+                                <label for="">Foto (kosongkan jika tidak diganti)</label>
+                                <input type="file" class="form-control" name="foto" id="foto">
                             </div><br>
                             <button type="submit" class="btn btn-dark float-end" name="submit">Ubah Data</button>
                         </form>          

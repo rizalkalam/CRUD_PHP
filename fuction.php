@@ -1,9 +1,47 @@
 <?php
-$conn = mysqli_connect("localhost","root","","db_sekolah");
+// Konfigurasi dari environment (Docker); default untuk XAMPP/lokal
+// Jangan lempar exception/pesan mentah (bisa membocorkan host/user) saat DB mati
+mysqli_report(MYSQLI_REPORT_OFF);
+
+$conn = mysqli_init();
+mysqli_options($conn, MYSQLI_OPT_CONNECT_TIMEOUT, 3); // jangan menggantung lama
+$db_ok = @mysqli_real_connect(
+    $conn,
+    getenv('DB_HOST') ?: 'localhost',
+    getenv('DB_USER') ?: 'root',
+    getenv('DB_PASS') !== false ? getenv('DB_PASS') : '',
+    getenv('DB_NAME') ?: 'db_sekolah'
+);
+if (!$db_ok) {
+    error_log('DB connect gagal: ' . mysqli_connect_error()); // detail hanya ke log
+}
+
+// Untuk halaman yang butuh DB (tambah/ubah/hapus): tampilkan pesan ramah lalu berhenti
+function butuh_db()
+{
+    global $db_ok;
+    if ($db_ok) {
+        return;
+    }
+    http_response_code(503);
+    echo "<script>
+            alert('Database sedang tidak tersedia. Silakan coba beberapa saat lagi.');
+            document.location.href = 'index.php';
+          </script>";
+    exit;
+}
+
 function query($query)
 {
-    global $conn;
+    global $conn, $db_ok;
+    $rows = [];
+    if (!$db_ok) {
+        return $rows;
+    }
     $result = mysqli_query($conn, $query);
+    if (!$result) {
+        return $rows;
+    }
     while ($row = mysqli_fetch_assoc($result) ) {
         $rows[] = $row;
     }
@@ -22,9 +60,9 @@ function tambah($data){
         return false;
     }
 
-    $query = "INSERT INTO tb_siswa
+    $query = "INSERT INTO tb_siswa (nama, umur, alamat, tgllahir, foto)
                 VALUES
-              ('','$nama', '$umur', '$alamat','$tgllahir', '$foto') ";
+              ('$nama', '$umur', '$alamat','$tgllahir', '$foto') ";
 
     mysqli_query($conn, $query);
     return mysqli_affected_rows($conn);
@@ -145,7 +183,7 @@ function registrasi($data){
     $password = password_hash($password, PASSWORD_DEFAULT);
 
     // tambahkan userbaru ke database
-    mysqli_query($conn, "INSERT INTO tb_user VALUES('', '$username', '$password')");
+    mysqli_query($conn, "INSERT INTO tb_user (username, password) VALUES('$username', '$password')");
     return mysqli_affected_rows($conn);
 }
 

@@ -2,7 +2,8 @@
 
     require "fuction.php";
 
-    $datasiswa2 = mysqli_query($conn, "SELECT * FROM tb_siswa");
+    // query() aman saat DB mati: mengembalikan array kosong
+    $datasiswa2 = query("SELECT * FROM tb_siswa");
 
 
 ?>
@@ -51,6 +52,11 @@
 ?>
     <div class="container">
         <h1>DATA SISWA</h1>
+        <?php if (!$db_ok): ?>
+            <div class="alert alert-warning text-center" role="alert">
+                Database sedang tidak tersedia. Silakan coba beberapa saat lagi.
+            </div>
+        <?php endif; ?>
     <div class="card">
         <div class="card-body">
             <div class="row">
@@ -61,6 +67,7 @@
             <thead>
                 <tr>
                     <th>No</th>
+                    <th>Foto</th>
                     <th>Nama</th>
                     <th>Alamat</th>
                     <th>Umur</th>
@@ -79,6 +86,9 @@
                 foreach($datasiswa2 as $siswa) : ?>
                     <tr>
                         <td><?= $no++; ?></td>
+                        <td>
+                            <img src="image/<?= htmlspecialchars($siswa["foto"]); ?>" alt="<?= htmlspecialchars($siswa["nama"]); ?>" width="80" height="80" style="object-fit: cover; border-radius: 8px;">
+                        </td>
                         <td><?= $siswa["nama"]; ?></td>
                         <td><?= $siswa["alamat"]; ?></td>
                         <td><?= $siswa["umur"]; ?></td>
